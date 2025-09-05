@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>documento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body {
+font-family: 'Press Start 2P', cursive;
+background-color: #1a1a1a;
+color: #ffffff;
+overflow-x: hidden;
+user-select: none;
+}
+/* --- Estilos de Rareza --- */
+.rarity-comun { border-color: #9ca3af; background-color: rgba(156, 163, 175, 0.1); }
+.rarity-raro { border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.1); }
+.rarity-epico { border-color: #a855f7; background-color: rgba(168, 85, 247, 0.1); }
+.rarity-legendario { border-color: #f59e0b; background-color: rgba(245, 158, 11, 0.1); }
+.rarity-mitico { border-color: #ef4444; background-color: rgba(239, 68, 68, 0.1); }
+.rarity-brainrot-god { border-color: #14b8a6; background-color: rgba(20, 184, 166, 0.1); }
+.rarity-secreto { border-color: #ffffff; background-color: rgba(255, 255, 255, 0.2); text-shadow: 0 0 5px #fff, 0 0 10px #fff; }
+.rarity-especial { border-color: #2dd4bf; background: radial-gradient(circle, rgba(45,212,191,0.2) 0%, rgba(45,212,191,0.05) 70%); text-shadow: 0 0 6px #2dd4bf; }
+/* --- Estilos de Variantes --- */
+.variant-oro { background: linear-gradient(45deg, #fef08a, #facc15); color: #422006; border-color: #f59e0b; box-shadow: 0 0 10px #f59e0b, 0 0 5px #f59e0b inset; }
+.variant-diamante { border-color: #67e8f9; animation: sparkle 1.5s infinite; }
+.variant-candy { background-image: repeating-linear-gradient(45deg, #f472b6, #f472b6 10px, #fce7f3 10px, #fce7f3 20px); border-color: #f472b6; box-shadow: 0 0 10px #f472b6, 0 0 5px #f472b6 inset; }
+.variant-rainbow { border-image: linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet) 1; animation: rainbow-glow 2s linear infinite; }
+.variant-lava { border-color: #ef4444; background: linear-gradient(90deg, #ef4444, #f59e0b, #ef4444); background-size: 200% 200%; animation: lava-flow 3s ease infinite; box-shadow: 0 0 12px #ef4444, 0 0 6px #f59e0b inset; }
+.variant-galaxy { background: linear-gradient(45deg, #1e1b4b, #4c1d95, #be185d); border-color: #4c1d95; animation: galaxy-glow 2s infinite alternate; }
+.variant-bloodrot { border-color: #7f1d1d; background: radial-gradient(circle, #dc2626, #450a0a); animation: blood-pulse 1s infinite alternate; box-shadow: 0 0 15px #ef4444; }
+
+.maite-combinacion {
+    /* Golden outer border on top of the default white border */
+    box-shadow: 0 0 0 3px #f59e0b, 0 0 8px #f59e0b;
+}
+
+/* --- Estilos de Efectos --- */
+.effect-low-fade { box-shadow: 0 8px 6px -6px #000; }
+.effect-cenizas { filter: grayscale(50%) brightness(0.8); }
+.effect-punta-cana { box-shadow: 0 0 10px 5px #00f2ff, 0 0 5px 2px #f2ff00 inset; }
+.effect-rojo { box-shadow: 0 0 15px 3px rgba(255, 0, 0, 0.7); }
+.effect-cabezon .maite-name { font-size: 1.1em; transform: scale(1.1); display: inline-block; }
+
+.effect-text {
+font-size: 0.6em;
+vertical-align: middle;
+color: #cbd5e1;
+display: inline-block;
+margin-right: 4px;
+}
+.maite-name {
+word-break: break-all; /* Evita que el texto largo se superponga */
+}
+
+.maite-runway { position: absolute; transition: transform 10s linear, box-shadow 0.3s; cursor: pointer; padding: 1rem; border-width: 4px; text-align: center; }
+.maite-runway:hover { transform: scale(1.1); z-index: 50; }
+#runway { background: linear-gradient(45deg, #2a2a2a, #3a3a3a); box-shadow: inset 0 0 20px #000; position: relative; overflow: hidden; transition: border-color 0.5s; }
+#message-box { transition: opacity 0.5s, transform 0.5s; }
+.slot { transition: all 0.3s ease; }
+.slot:hover { transform: translateY(-5px); }
+.slot.empty { background-color: rgba(0,0,0,0.3); border-style: dashed; }
+#admin-abuse-banner { display: none; text-shadow: 0 0 10px #fff, 0 0 20px #ff0000, 0 0 30px #ff0000; animation: flicker 1.5s infinite alternate; }
+#luck-boost-banner { display: none; text-shadow: 0 0 10px #fff, 0 0 20px #22c55e, 0 0 30px #22c55e; animation: pulse-green 1.5s infinite alternate; }
+#super-luck-boost-banner { display: none; text-shadow: 0 0 10px #fff, 0 0 20px #f59e0b, 0 0 30px #f59e0b; animation: pulse-gold 1.5s infinite alternate; }
+#runway.admin-abuse-active { border-color: #ef4444; animation: pulse-red 1s infinite; }
+#rebirth-button:disabled { cursor: not-allowed; background-color: #4b5563; color: #9ca3af; }
+#rebirth-button:not(:disabled):hover { transform: scale(1.05); }
+
+@keyframes sparkle { 0%, 100% { box-shadow: 0 0 10px #67e8f9, 0 0 5px #67e8f9 inset, 0 0 15px #fff; } 50% { box-shadow: 0 0 18px #67e8f9, 0 0 5px #67e8f9 inset, 0 0 25px #fff; } }
+@keyframes lava-flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes galaxy-glow { from { box-shadow: 0 0 15px #a855f7; } to { box-shadow: 0 0 25px #a855f7, 0 0 10px #f472b6; } }
+@keyframes flicker { 0%, 18%, 22%, 25%, 53%, 57%, 100% { text-shadow: 0 0 4px #fff, 0 0 11px #fff, 0 0 19px #fff, 0 0 40px #ff0000, 0 0 80px #ff0000, 0 0 90px #ff0000, 0 0 100px #ff0000, 0 0 150px #ff0000; } 20%, 24%, 55% { text-shadow: none; } }
+@keyframes pulse-red { 0% { box-shadow: inset 0 0 20px #000, 0 0 10px #ef4444; } 50% { box-shadow: inset 0 0 20px #000, 0 0 20px #ef4444; } 100% { box-shadow: inset 0 0 20px #000, 0 0 10px #ef4444; } }
+@keyframes pulse-green { 0% { text-shadow: 0 0 10px #fff, 0 0 20px #22c55e; } 50% { text-shadow: 0 0 15px #fff, 0 0 30px #22c55e; } 100% { text-shadow: 0 0 10px #fff, 0 0 20px #22c55e; } }
+@keyframes pulse-gold { 0% { text-shadow: 0 0 10px #fff, 0 0 20px #f59e0b; } 50% { text-shadow: 0 0 15px #fff, 0 0 30px #f59e0b; } 100% { text-shadow: 0 0 10px #fff, 0 0 20px #f59e0b; } }
+@keyframes rainbow-glow { 0%, 100% { box-shadow: 0 0 10px red; } 15% { box-shadow: 0 0 10px orange; } 30% { box-shadow: 0 0 10px yellow; } 45% { box-shadow: 0 0 10px green; } 60% { box-shadow: 0 0 10px blue; } 75% { box-shadow: 0 0 10px indigo; } 90% { box-shadow: 0 0 10px violet; } }
+@keyframes blood-pulse { from { box-shadow: 0 0 15px #ef4444, 0 0 5px #ff0000 inset; } to { box-shadow: 0 0 25px #ef4444, 0 0 10px #ff0000 inset, 0 0 30px #dc2626; } }
+
+/* Estilos para modales */
+.modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.8); justify-content: center; align-items: center; z-index: 100;
+}
+.modal-content {
+    background-color: #2d2d2d; padding: 2rem; border-radius: 0.5rem; border: 2px solid #f59e0b;
+    width: 90%; text-align: center;
+}
+#save-code {
+    word-break: break-all; background-color: #1a1a1a; padding: 0.5rem; border-radius: 0.25rem;
+    margin: 1rem 0; font-size: 0.8em;
+}
+
+/* Estilos Máquina de Fusión */
+#fusion-modal .modal-content { max-width: 900px; }
+.fusion-slot { width: 120px; height: 144px; cursor: pointer; }
+#fusion-selection-grid .slot { cursor: pointer; }
+#fusion-selection-grid .slot.selected { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+#fusion-button:disabled { cursor: not-allowed; background-color: #4b5563; }
+
+/* Estilos Modal Recetas */
+#recipes-modal .modal-content { max-width: 700px; }
+.recipe-item { background-color: rgba(0,0,0,0.2); border-left: 4px solid #3b82f6; padding: 0.75rem; border-radius: 0.25rem; }
+.recipe-result { font-weight: bold; font-size: 1em; margin-bottom: 0.5rem; }
+.recipe-ingredients { font-size: 0.9em; color: #d1d5db; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; }
+.recipe-ingredient { background-color: #374151; padding: 0.25rem 0.5rem; border-radius: 9999px; font-size: 0.75em; white-space: nowrap; }
+
+/* Estilos Ruleta */
+#roulette-modal .modal-content, #mega-roulette-modal .modal-content, #god-roulette-modal .modal-content { max-width: 500px; }
+#spin-button:disabled, #mega-spin-button:disabled, #god-spin-button:disabled {
+    cursor: not-allowed; background-color: #4b5563;
+}
+#mega-roulette-modal .modal-content {
+    border-color: #fb923c; /* Orange */
+}
+#god-roulette-modal .modal-content {
+    border-color: #a855f7;
+}
+.button-locked {
+    background-color: #4b5563;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.button-locked:hover {
+     background-color: #4b5563;
+}
+
+</style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center min-h-screen p-4">
+
+<div class="w-full max-w-7xl mx-auto">
+<header class="text-center mb-4">
+<h1 class="text-4xl md:text-5xl font-bold text-yellow-400 tracking-wider" style="text-shadow: 2px 2px #000;">STEAL A MAITE</h1>
+<h2 id="admin-abuse-banner" class="text-3xl text-red-500 mt-2">¡¡ADMIN ABUSE ACTIVADO!!</h2>
+<h2 id="luck-boost-banner" class="text-3xl text-green-400 mt-2">¡¡BOOST DE SUERTE X2 ACTIVADO!!</h2>
+<h2 id="super-luck-boost-banner" class="text-3xl text-yellow-500 mt-2">¡¡SUPER BOOST DE SUERTE X5 ACTIVADO!!</h2>
+<div id="rebirth-panel" class="mt-4 bg-gray-800 p-3 rounded-lg border-2 border-purple-500 text-sm md:text-base">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 items-center">
+<div>Rebirth: <span id="rebirth-level" class="text-purple-400">0</span>/14</div>
+<div>Multiplicador: <span id="rebirth-multiplier" class="text-purple-400">x1.0</span></div>
+<div class="col-span-2 md:col-span-1">Próximo: <span id="rebirth-cost" class="text-purple-400">10K</span>$</div>
+<button id="rebirth-button" class="bg-purple-600 text-white py-2 rounded hover:bg-purple-700 transition duration-300 col-span-2 md:col-span-1" disabled>RENACER</button>
+</div>
+</div>
+<!-- Panel de Guardado y Carga -->
+<div class="mt-4 flex justify-center gap-4">
+    <button id="save-button" class="bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 transition duration-300">Guardar</button>
+    <button id="load-button" class="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 transition duration-300">Cargar</button>
+</div>
+<div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xl md:text-2xl">
+<div class="bg-gray-800 p-3 rounded-lg border-2 border-gray-700"><p>Dinero: <span id="money" class="text-green-400">100.00</span>$</p></div>
+<div class="bg-gray-800 p-3 rounded-lg border-2 border-gray-700"><p>Ingresos: <span id="income" class="text-blue-400">0.00</span>$/s</p></div>
+</div>
+</header>
+
+<main id="runway" class="w-full h-48 md:h-64 my-4 rounded-lg border-4 border-yellow-500 relative"></main>
+
+<footer class="w-full">
+<h2 id="base-title" class="text-2xl text-center mb-4">TU BASE (8 Espacios)</h2>
+<div id="base" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+<div class="text-center mt-6 flex flex-wrap justify-center gap-4">
+    <button id="open-fusion-modal-button" class="bg-teal-600 text-white py-2 px-6 rounded-lg hover:bg-teal-700 transition duration-300 text-lg">Máquina de Fusión</button>
+    <button id="open-recipes-modal-button" class="bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 text-lg">Recetas</button>
+    <button id="open-roulette-modal-button" class="bg-yellow-500 text-white py-2 px-6 rounded-lg hover:bg-yellow-600 transition duration-300 text-lg">Ruleta</button>
+    <button id="open-mega-roulette-modal-button" class="bg-orange-600 text-white py-2 px-6 rounded-lg hover:bg-orange-700 transition duration-300 text-lg">Mega Ruleta</button>
+    <button id="open-god-roulette-modal-button" class="bg-purple-600 text-white py-2 px-6 rounded-lg hover:bg-purple-700 transition duration-300 text-lg">Ruleta GOD</button>
+</div>
+</footer>
+</div>
+
+<div id="message-box" class="fixed top-5 right-5 bg-red-600 border-2 border-white text-white p-4 rounded-lg shadow-lg opacity-0 transform translate-y-[-20px]"><p id="message-text"></p></div>
+
+<!-- Modal para Guardar -->
+<div id="save-modal" class="modal-overlay">
+    <div class="modal-content max-w-lg">
+        <h3 class="text-2xl text-yellow-400 mb-4">CÓDIGO DE GUARDADO</h3>
+        <p>Copia y guarda este código para restaurar tu progreso más tarde.</p>
+        <div id="save-code-container" class="relative">
+            <textarea id="save-code" class="w-full h-32" readonly></textarea>
+            <button id="copy-button" class="absolute top-2 right-2 bg-gray-600 p-1 rounded">Copiar</button>
+        </div>
+        <button id="close-save-modal" class="mt-4 bg-red-600 text-white py-2 px-4 rounded">Cerrar</button>
+    </div>
+</div>
+
+<!-- Modal para Cargar -->
+<div id="load-modal" class="modal-overlay">
+    <div class="modal-content max-w-lg">
+        <h3 class="text-2xl text-yellow-400 mb-4">CARGAR PROGRESO</h3>
+        <p>Pega tu código de guardado aquí.</p>
+        <textarea id="load-code-input" class="w-full h-32 bg-gray-800 text-white p-2 rounded" placeholder="Pega tu código aquí..."></textarea>
+        <div class="flex justify-center gap-4 mt-4">
+             <button id="confirm-load-button" class="bg-green-600 text-white py-2 px-4 rounded">Confirmar</button>
+             <button id="close-load-modal" class="bg-red-600 text-white py-2 px-4 rounded">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Fusión -->
+<div id="fusion-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-2xl text-teal-400 mb-4">MÁQUINA DE FUSIÓN</h3>
+        <div class="flex flex-col md:flex-row items-center justify-around gap-4">
+            <!-- Slots de Ingredientes -->
+            <div class="flex flex-col gap-2">
+                <p class="text-sm text-gray-400">Ingredientes</p>
+                <div id="fusion-input-slots" class="grid grid-cols-2 gap-2">
+                    <!-- Los slots se generan con JS -->
+                </div>
+            </div>
+            
+            <div class="text-4xl text-teal-400 font-bold mx-4">&#8680;</div>
+
+            <!-- Slot de Resultado -->
+            <div class="flex flex-col gap-2 items-center">
+                <p class="text-sm text-gray-400">Resultado</p>
+                <div id="fusion-result-slot" class="fusion-slot slot empty border-teal-500 flex justify-center items-center">
+                    <span class="m-auto text-gray-500 text-2xl">?</span>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-gray-600 my-4">
+
+        <!-- Selección de Maites -->
+        <div>
+            <h4 class="text-lg text-yellow-400 mb-2">Selecciona Maites de tu Base</h4>
+            <div id="fusion-selection-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-48 overflow-y-auto bg-black/20 p-2 rounded">
+                <!-- Maites del jugador se listan aquí -->
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-4 mt-6">
+            <button id="fusion-button" class="bg-teal-600 text-white py-2 px-6 rounded" disabled>Fusionar</button>
+            <button id="close-fusion-modal" class="bg-red-600 text-white py-2 px-4 rounded">Cerrar</button>
+       </div>
+    </div>
+</div>
+
+<!-- Modal para Recetas -->
+<div id="recipes-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-2xl text-blue-400 mb-4">LIBRO DE RECETAS DE FUSIÓN</h3>
+        <div id="recipes-list" class="max-h-96 overflow-y-auto text-left space-y-4 pr-2">
+            <!-- Las recetas se generan con JS -->
+        </div>
+        <div class="flex justify-center gap-4 mt-6">
+            <button id="close-recipes-modal" class="bg-red-600 text-white py-2 px-4 rounded">Cerrar</button>
+       </div>
+    </div>
+</div>
+
+<!-- Modal para Ruleta -->
+<div id="roulette-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-2xl text-yellow-400 mb-2">RULETA</h3>
+        <h4 class="text-lg text-gray-300 mb-4 text-left">Premios Posibles:</h4>
+        <div id="roulette-prizes-list" class="space-y-2 mb-6 text-left">
+            <!-- Los premios se generan con JS -->
+        </div>
+        <div id="roulette-message" class="text-lg text-green-400 h-8 mb-4"></div>
+        <button id="spin-button" class="bg-green-600 text-white py-2 px-6 rounded-lg text-lg"></button>
+        <div id="roulette-timer" class="text-sm text-gray-400 mt-2 h-4"></div>
+         <div class="flex justify-center gap-4 mt-6">
+            <button id="close-roulette-modal" class="bg-red-600 text-white py-2 px-4 rounded">Cerrar</button>
+       </div>
+    </div>
+</div>
+
+<!-- Modal para Mega Ruleta -->
+<div id="mega-roulette-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-2xl text-orange-400 mb-2">MEGA RULETA</h3>
+        <h4 class="text-lg text-gray-300 mb-4 text-left">Premios Posibles:</h4>
+        <div id="mega-roulette-prizes-list" class="space-y-2 mb-6 text-left">
+            <!-- Los premios se generan con JS -->
+        </div>
+        <div id="mega-roulette-message" class="text-lg text-green-400 h-8 mb-4"></div>
+        <button id="mega-spin-button" class="bg-orange-600 text-white py-2 px-6 rounded-lg text-lg"></button>
+        <div id="mega-roulette-timer" class="text-sm text-gray-400 mt-2 h-4"></div>
+         <div class="flex justify-center gap-4 mt-6">
+            <button id="close-mega-roulette-modal" class="bg-red-600 text-white py-2 px-4 rounded">Cerrar</button>
+       </div>
+    </div>
+</div>
+
+<!-- Modal para Ruleta GOD -->
+<div id="god-roulette-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-2xl text-purple-400 mb-2">RULETA GOD</h3>
+        <h4 class="text-lg text-gray-300 mb-4 text-left">Premios Posibles:</h4>
+        <div id="god-roulette-prizes-list" class="space-y-2 mb-6 text-left">
+            <!-- Los premios se generan con JS -->
+        </div>
+        <div id="god-roulette-message" class="text-lg text-green-400 h-8 mb-4"></div>
+        <button id="god-spin-button" class="bg-purple-600 text-white py-2 px-6 rounded-lg text-lg"></button>
+        <div id="god-roulette-timer" class="text-sm text-gray-400 mt-2 h-4"></div>
+         <div class="flex justify-center gap-4 mt-6">
+            <button id="close-god-roulette-modal" class="bg-red-600 text-white py-2 px-4 rounded">Cerrar</button>
+       </div>
+    </div>
+</div>
+
+
+<script>
+// --- CONFIGURACIÓN DEL JUEGO ---
+const maitesData = [
+    // Comunes
+    { name: "Noobini Vasquini", cost: 25, income: 1, rarity: "comun" },
+    { name: "Trulimero Yukichina", cost: 250, income: 3, rarity: "comun" },
+    { name: "Manchini Asasini", cost: 400, income: 5, rarity: "comun" },
+    // Raros
+    { name: "Chimpanzini Felipini", cost: 1200, income: 20, rarity: "raro" },
+    { name: "Tripi Yto", cost: 3500, income: 25, rarity: "raro" },
+    { name: "Tatatat Sahur", cost: 6000, income: 35, rarity: "raro" },
+    // Épicos
+    { name: "Bikini Rojini", cost: 15000, income: 130, rarity: "epico" },
+    { name: "Sandrota Sarnosa", cost: 35000, income: 200, rarity: "epico" },
+    { name: "Frego Bucrecio", cost: 50000, income: 390, rarity: "epico" },
+    // Legendarios
+    { name: "Pattini Panzini", cost: 100000, income: 550, rarity: "legendario" },
+    { name: "Bombardilo Hirokini", cost: 200000, income: 1200, rarity: "legendario" },
+    { name: "Ritacleira Andrescletira", cost: 550000, income: 2300, rarity: "legendario" },
+    // Míticos
+    { name: "Andresini Gusini", cost: 1500000, income: 3500, rarity: "mitico" },
+    { name: "Sasiana", cost: 4000000, income: 5000, rarity: "mitico" },
+    { name: "Yamalini Salamini", cost: 5500000, income: 11000, rarity: "mitico" },
+    // Brainrot-god
+    { name: "Las Yamalitas", cost: 10000000, income: 25000, rarity: "brainrot-god" },
+    { name: "No mi tumba!", cost: 15000000, income: 40000, rarity: "brainrot-god" },
+    { name: "Pamelani Cabezini", cost: 25000000, income: 85000, rarity: "brainrot-god" },
+    { name: "Mentonsini Cejini", cost: 25000000, income: 80000, rarity: "brainrot-god" },
+    // Secretos
+    { name: "Brr Brr Papadim", cost: 70000000, income: 650000, rarity: "secreto" },
+    { name: "Los Vasquitos", cost: 200000000, income: 1500000, rarity: "secreto" },
+    { name: "La Bianca Saturnita", cost: 500000000, income: 4000000, rarity: "secreto" },
+    { name: "Felipini Jupertino", cost: 1000000000, income: 11000000, rarity: "secreto" },
+    { name: "Nuclearo Minato", cost: 3500000000, income: 40500000, rarity: "secreto" },
+    { name: "Blackhole Freyzer", cost: 5000000000, income: 52000000, rarity: "secreto" },
+    { name: "Papada and Papadungdung", cost: 10000000000, income: 85000000, rarity: "secreto" },
+    { name: "La Maite combinacion", cost: 10000000000, income: 85000000, rarity: "secreto" },
+    // Especial (Fusión)
+    { name: "Pulpa Frutodilo", cost: 20000000, income: 60000, rarity: "especial" },
+    { name: "Los Noobitos Vasquitos", cost: 40000000, income: 120000, rarity: "especial" },
+    { name: "Los Andresinis", cost: 60000000, income: 180000, rarity: "especial" },
+    { name: "Los Rojitos", cost: 80000000, income: 250000, rarity: "especial" },
+    { name: "Los Tatsitos", cost: 120000000, income: 500000, rarity: "especial" },
+    { name: "Freyzerini Palini", cost: 250000000, income: 1200000, rarity: "especial" },
+];
+
+const normalRarityChances = { comun: 0.5999, raro: 0.25, epico: 0.10, legendario: 0.04, mitico: 0.008, 'brainrot-god': 0.0019, secreto: 0.0002 };
+const luckBoostRarityChances = { comun: 0.1998, raro: 0.5, epico: 0.2, legendario: 0.08, mitico: 0.016, 'brainrot-god': 0.0038, secreto: 0.0004 };
+const superLuckBoostRarityChances = { comun: 0.045, raro: 0.35, epico: 0.30, legendario: 0.20, mitico: 0.08, 'brainrot-god': 0.015, secreto: 0.01 };
+const adminAbuseRarityChances = { comun: 0.15, raro: 0.25, epico: 0.25, legendario: 0.18, mitico: 0.10, 'brainrot-god': 0.05, secreto: 0.02 };
+const stackedAdminLuckChances = { comun: 0.11, raro: 0.195, epico: 0.195, legendario: 0.25, mitico: 0.15, 'brainrot-god': 0.07, secreto: 0.03 };
+
+const allVariantsData = [ 
+    { name: "Oro", multiplier: 1.4 }, { name: "Diamante", multiplier: 1.7 }, { name: "Candy", multiplier: 2.0 }, 
+    { name: "Rainbow", multiplier: 2.3 }, { name: "Lava", multiplier: 2.7 }, { name: "Galaxy", multiplier: 3.1 },
+    { name: "Bloodrot", multiplier: 3.5 }
+];
+const normalVariantsData = [ 
+    { name: "Oro", multiplier: 1.4, chance: 0.44 }, { name: "Diamante", multiplier: 1.7, chance: 0.25 }, 
+    { name: "Candy", multiplier: 2.0, chance: 0.15 }, { name: "Rainbow", multiplier: 2.3, chance: 0.08 }, 
+    { name: "Lava", multiplier: 2.7, chance: 0.05 }, { name: "Galaxy", multiplier: 3.1, chance: 0.02 },
+    { name: "Bloodrot", multiplier: 3.5, chance: 0.01 }
+];
+const NORMAL_VARIANT_CHANCE = 0.15;
+
+const adminAbuseVariantsData = [ 
+    { name: "Oro", multiplier: 1.4, chance: 0.10 }, { name: "Diamante", multiplier: 1.7, chance: 0.14 }, 
+    { name: "Candy", multiplier: 2.0, chance: 0.18 }, { name: "Rainbow", multiplier: 2.3, chance: 0.22 }, 
+    { name: "Lava", multiplier: 2.7, chance: 0.17 }, { name: "Galaxy", multiplier: 3.1, chance: 0.11 },
+    { name: "Bloodrot", multiplier: 3.5, chance: 0.08 }
+];
+const ADMIN_ABUSE_VARIANT_CHANCE = 0.50;
+
+const effectsData = ["Low Fade", "Cenizas", "Punta Cana", "Rojo", "Cabezon"];
+const EFFECT_MULTIPLIER = 1.4;
+const CHANCE_PER_EFFECT = 0.25;
+
+const rebirthCosts = [ 10000, 50000, 250000, 1e6, 5e6, 25e6, 100e6, 500e6, 2.5e9, 10e9, 50e9, 200e9, 1e12, 4e12 ];
+const MAX_REBIRTHS = 14;
+
+const LUCK_BOOST_INTERVAL = 300000; // 5 minutos
+const LUCK_BOOST_DURATION = 60000;  // 1 minuto
+const SUPER_LUCK_BOOST_INTERVAL = 1200000; // 20 minutos
+const SUPER_LUCK_BOOST_DURATION = 60000;  // 1 minuto
+
+const roulettePrizes = [
+    { type: 'money', label: '5K$', chance: 0.60, amount: 5000, color: '#3b82f6' },
+    { type: 'maite', label: 'Raro', chance: 0.30, rarity: 'raro', color: '#3b82f6'},
+    { type: 'maite', label: 'Épico', chance: 0.10, rarity: 'epico', color: '#a855f7' }
+];
+const megaRoulettePrizes = [
+    { type: 'luck', label: 'Suerte x2', chance: 0.50, color: '#22c55e' },
+    { type: 'money', label: '100K$', chance: 0.30, amount: 100000, color: '#3b82f6' },
+    { type: 'maite', label: 'Legendario', chance: 0.15, rarity: 'legendario', color: '#f59e0b'},
+    { type: 'maite', label: 'Mítico', chance: 0.05, rarity: 'mitico', color: '#ef4444' }
+];
+const godRoulettePrizes = [
+    { type: 'money', label: '500K$', chance: 0.60, amount: 500000, color: '#3b82f6' },
+    { type: 'maite', label: 'Mítico', chance: 0.20, rarity: 'mitico', color: '#ef4444' },
+    { type: 'maite', label: 'Brainrot-god', chance: 0.10, rarity: 'brainrot-god', color: '#14b8a6' },
+    { type: 'luck', label: 'Super Suerte x5', chance: 0.10, color: '#f59e0b' }
+];
+
+
+let money = 100, totalIncome = 0, baseSlots = [], rebirthCount = 0, incomeMultiplier = 1.0, maxSlots = 8;
+let isAdminAbuseActive = false;
+let isLuckBoostActive = false;
+let isSuperLuckBoostActive = false;
+let fusionInputs = [null, null, null, null];
+let currentFusionResult = null;
+let isSpinning = false;
+let freeSpins = 3;
+let spinsCooldown = 0; // in seconds
+let spinsCooldownInterval = null;
+let rouletteMessageTimeout;
+let megaFreeSpins = 3;
+let megaSpinsCooldown = 0; // in seconds
+let megaSpinsCooldownInterval = null;
+let isMegaSpinning = false;
+let megaRouletteMessageTimeout;
+let godFreeSpins = 1;
+let godSpinsCooldown = 0;
+let godSpinsCooldownInterval = null;
+let isGodSpinning = false;
+let godRouletteMessageTimeout;
+
+
+// --- DOM Elements ---
+const moneyDisplay = document.getElementById('money'), incomeDisplay = document.getElementById('income'), baseContainer = document.getElementById('base'), runway = document.getElementById('runway'), messageBox = document.getElementById('message-box'), messageText = document.getElementById('message-text'), adminAbuseBanner = document.getElementById('admin-abuse-banner'), baseTitle = document.getElementById('base-title'), rebirthLevel = document.getElementById('rebirth-level'), rebirthMultiplier = document.getElementById('rebirth-multiplier'), rebirthCostDisplay = document.getElementById('rebirth-cost'), rebirthButton = document.getElementById('rebirth-button');
+const luckBoostBanner = document.getElementById('luck-boost-banner');
+const superLuckBoostBanner = document.getElementById('super-luck-boost-banner');
+
+// Elementos de Guardar/Cargar
+const saveButton = document.getElementById('save-button'), loadButton = document.getElementById('load-button');
+const saveModal = document.getElementById('save-modal'), loadModal = document.getElementById('load-modal');
+const closeSaveModal = document.getElementById('close-save-modal'), closeLoadModal = document.getElementById('close-load-modal');
+const saveCodeEl = document.getElementById('save-code'), loadCodeInput = document.getElementById('load-code-input');
+const copyButton = document.getElementById('copy-button'), confirmLoadButton = document.getElementById('confirm-load-button');
+
+// Elementos de Fusión
+const openFusionModalButton = document.getElementById('open-fusion-modal-button');
+const fusionModal = document.getElementById('fusion-modal');
+const closeFusionModal = document.getElementById('close-fusion-modal');
+const fusionInputSlotsContainer = document.getElementById('fusion-input-slots');
+const fusionResultSlot = document.getElementById('fusion-result-slot');
+const fusionSelectionGrid = document.getElementById('fusion-selection-grid');
+const fusionButton = document.getElementById('fusion-button');
+
+// Elementos de Recetas
+const openRecipesModalButton = document.getElementById('open-recipes-modal-button');
+const recipesModal = document.getElementById('recipes-modal');
+const closeRecipesModal = document.getElementById('close-recipes-modal');
+const recipesList = document.getElementById('recipes-list');
+
+// Elementos de Ruleta
+const openRouletteModalButton = document.getElementById('open-roulette-modal-button');
+const rouletteModal = document.getElementById('roulette-modal');
+const closeRouletteModal = document.getElementById('close-roulette-modal');
+const spinButton = document.getElementById('spin-button');
+const rouletteTimerDisplay = document.getElementById('roulette-timer');
+const roulettePrizesList = document.getElementById('roulette-prizes-list');
+const rouletteMessage = document.getElementById('roulette-message');
+
+// Elementos de Mega Ruleta
+const openMegaRouletteModalButton = document.getElementById('open-mega-roulette-modal-button');
+const megaRouletteModal = document.getElementById('mega-roulette-modal');
+const closeMegaRouletteModal = document.getElementById('close-mega-roulette-modal');
+const megaSpinButton = document.getElementById('mega-spin-button');
+const megaRouletteTimerDisplay = document.getElementById('mega-roulette-timer');
+const megaRoulettePrizesList = document.getElementById('mega-roulette-prizes-list');
+const megaRouletteMessage = document.getElementById('mega-roulette-message');
+
+// Elementos de Ruleta GOD
+const openGodRouletteModalButton = document.getElementById('open-god-roulette-modal-button');
+const godRouletteModal = document.getElementById('god-roulette-modal');
+const closeGodRouletteModal = document.getElementById('close-god-roulette-modal');
+const godSpinButton = document.getElementById('god-spin-button');
+const godRouletteTimerDisplay = document.getElementById('god-roulette-timer');
+const godRoulettePrizesList = document.getElementById('god-roulette-prizes-list');
+const godRouletteMessage = document.getElementById('god-roulette-message');
+
+
+function formatNumber(num) {
+if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+return num.toFixed(2);
+}
+
+function updateUI() {
+moneyDisplay.textContent = formatNumber(money);
+incomeDisplay.textContent = formatNumber(totalIncome * incomeMultiplier);
+rebirthLevel.textContent = `${rebirthCount}/${MAX_REBIRTHS}`;
+rebirthMultiplier.textContent = `x${incomeMultiplier.toFixed(1)}`;
+if (rebirthCount < MAX_REBIRTHS) {
+const cost = rebirthCosts[rebirthCount];
+rebirthCostDisplay.textContent = `${formatNumber(cost)}$`;
+rebirthButton.disabled = money < cost;
+} else {
+rebirthCostDisplay.textContent = "MAX";
+rebirthButton.disabled = true;
+rebirthButton.textContent = "COMPLETADO";
+}
+baseTitle.textContent = `TU BASE (${maxSlots} Espacios)`;
+baseContainer.innerHTML = '';
+for (let i = 0; i < maxSlots; i++) {
+const maite = baseSlots[i];
+const slot = document.createElement('div');
+slot.classList.add('slot', 'border-2', 'rounded-lg', 'p-2', 'h-36', 'flex', 'flex-col', 'justify-between', 'text-center');
+if (maite) {
+slot.classList.add(`rarity-${maite.rarity.replace(' ', '-').toLowerCase()}`);
+if (maite.name === "La Maite combinacion") {
+    slot.classList.add('maite-combinacion');
+}
+if (maite.variant) slot.classList.add(`variant-${maite.variant.toLowerCase()}`);
+if (maite.effects) maite.effects.forEach(effect => slot.classList.add(`effect-${effect.toLowerCase().replace(' ', '-')}`));
+slot.innerHTML = `<p class="text-xs font-bold maite-name">${maite.name}</p><p class="text-green-400 text-sm">+${formatNumber(maite.income)}/s</p><button class="bg-red-600 text-white text-xs py-1 rounded hover:bg-red-700">Vender</button>`;
+slot.querySelector('button').onclick = () => sellMaite(i);
+} else {
+slot.classList.add('empty', 'border-gray-600');
+slot.innerHTML = `<span class="m-auto text-gray-500 text-xs">Vacío</span>`;
+}
+baseContainer.appendChild(slot);
+}
+
+openMegaRouletteModalButton.classList.toggle('button-locked', rebirthCount < 3);
+openGodRouletteModalButton.classList.toggle('button-locked', rebirthCount < 7);
+}
+
+function showMessage(text) {
+messageText.textContent = text;
+messageBox.style.opacity = '1';
+messageBox.style.transform = 'translateY(0)';
+setTimeout(() => { messageBox.style.opacity = '0'; messageBox.style.transform = 'translateY(-20px)'; }, 3000);
+}
+
+function getRandomMaite() {
+    let chances;
+    const isAnyLuckBoostActive = isLuckBoostActive || isSuperLuckBoostActive;
+
+    if (isAdminAbuseActive && isAnyLuckBoostActive) {
+        chances = stackedAdminLuckChances;
+    } else if (isAdminAbuseActive) {
+        chances = adminAbuseRarityChances;
+    } else if (isSuperLuckBoostActive) {
+        chances = superLuckBoostRarityChances;
+    } else if (isLuckBoostActive) {
+        chances = luckBoostRarityChances;
+    } else {
+        chances = normalRarityChances;
+    }
+
+    const rand = Math.random();
+    let cumulative = 0;
+    for (const rarity in chances) {
+        cumulative += chances[rarity];
+        if (rand < cumulative) {
+            const possibleMaites = maitesData.filter(m => m.rarity === rarity);
+
+            if (rarity === 'secreto') {
+                const specialMaites = ["Papada and Papadungdung", "La Maite combinacion"];
+                const weightedMaites = possibleMaites.map(maite => ({
+                    maite,
+                    weight: specialMaites.includes(maite.name) ? 1 : 2 
+                }));
+
+                const totalWeight = weightedMaites.reduce((sum, item) => sum + item.weight, 0);
+                let randomWeight = Math.random() * totalWeight;
+
+                for (const item of weightedMaites) {
+                    randomWeight -= item.weight;
+                    if (randomWeight < 0) {
+                        return item.maite;
+                    }
+                }
+            } else {
+                 if (possibleMaites.length > 0) {
+                    return possibleMaites[Math.floor(Math.random() * possibleMaites.length)];
+                }
+            }
+        }
+    }
+    return maitesData[0];
+}
+
+function getRandomSpecialFusionResult() {
+    const specialFusionChances = {
+        "Pulpa Frutodilo": 0.2688,
+        "Los Noobitos Vasquitos": 0.2151,
+        "Los Andresinis": 0.1613,
+        "Los Rojitos": 0.1613,
+        "Los Tatsitos": 0.1075,
+        "Freyzerini Palini": 0.0860
+    };
+    
+    const rand = Math.random();
+    let cumulative = 0;
+    for (const maiteName in specialFusionChances) {
+        cumulative += specialFusionChances[maiteName];
+        if (rand < cumulative) {
+            const chosenMaite = maitesData.find(m => m.name === maiteName);
+            return { ...chosenMaite };
+        }
+    }
+    // Fallback por si algo falla (debido a redondeos de flotantes)
+    const fallbackMaite = maitesData.find(m => m.name === "Pulpa Frutodilo");
+    return { ...fallbackMaite };
+}
+
+
+function spawnMaite() {
+const baseMaiteData = getRandomMaite();
+if (!baseMaiteData) return;
+const finalMaiteData = { ...baseMaiteData, effects: [] };
+let namePrefix = '';
+
+const variantChance = isAdminAbuseActive ? ADMIN_ABUSE_VARIANT_CHANCE : NORMAL_VARIANT_CHANCE;
+const variants = isAdminAbuseActive ? adminAbuseVariantsData : normalVariantsData;
+
+if (Math.random() < variantChance) {
+const variantRand = Math.random();
+let cumulative = 0;
+for (const variant of variants) {
+cumulative += variant.chance;
+if (variantRand < cumulative) {
+namePrefix += `[${variant.name}] `;
+finalMaiteData.income *= variant.multiplier;
+finalMaiteData.variant = variant.name;
+break;
+}
+}
+}
+if (isAdminAbuseActive) {
+effectsData.forEach(effect => {
+if (Math.random() < CHANCE_PER_EFFECT) {
+namePrefix += `<span class="effect-text">{${effect}}</span>`;
+finalMaiteData.income *= EFFECT_MULTIPLIER;
+finalMaiteData.effects.push(effect);
+}
+});
+}
+
+finalMaiteData.name = baseMaiteData.name;
+finalMaiteData.namePrefix = namePrefix; 
+
+const maiteElement = document.createElement('div');
+maiteElement.classList.add('maite-runway', `rarity-${finalMaiteData.rarity.replace(' ', '-').toLowerCase()}`, 'rounded-lg');
+if (finalMaiteData.name === "La Maite combinacion") {
+    maiteElement.classList.add('maite-combinacion');
+}
+if (finalMaiteData.variant) maiteElement.classList.add(`variant-${finalMaiteData.variant.toLowerCase()}`);
+finalMaiteData.effects.forEach(effect => maiteElement.classList.add(`effect-${effect.toLowerCase().replace(' ', '-')}`));
+maiteElement.innerHTML = `<div class="w-full">${finalMaiteData.namePrefix}</div><p class="text-sm font-bold maite-name">${finalMaiteData.name}</p><p class="text-yellow-400">${formatNumber(finalMaiteData.cost)}$</p>`;
+const runwayHeight = runway.clientHeight;
+const maiteHeight = 100;
+maiteElement.style.top = `${Math.random() * (runwayHeight - maiteHeight)}px`;
+maiteElement.style.left = '-200px';
+maiteElement.onclick = () => buyMaite(finalMaiteData, maiteElement);
+runway.appendChild(maiteElement);
+
+setTimeout(() => { maiteElement.style.transform = `translateX(${runway.clientWidth + 250}px)`; }, 100);
+setTimeout(() => { if (maiteElement.parentNode === runway) runway.removeChild(maiteElement); }, 10100);
+}
+
+function buyMaite(maiteData, maiteElement) {
+const emptySlotIndex = baseSlots.findIndex(slot => !slot);
+if (money < maiteData.cost) { showMessage("¡Dinero insuficiente!"); return; }
+if (emptySlotIndex === -1) { showMessage("¡Tu base está llena! Vende una Maite."); return; }
+money -= maiteData.cost;
+totalIncome += maiteData.income;
+baseSlots[emptySlotIndex] = maiteData;
+if (maiteElement && maiteElement.parentNode === runway) runway.removeChild(maiteElement);
+updateUI();
+}
+
+function sellMaite(index) {
+const maiteToSell = baseSlots[index];
+if (!maiteToSell) return;
+money += maiteToSell.cost * 0.5;
+totalIncome -= maiteToSell.income;
+baseSlots[index] = undefined;
+updateUI();
+}
+
+function performRebirth() {
+if (rebirthCount >= MAX_REBIRTHS) return;
+const cost = rebirthCosts[rebirthCount];
+if (money < cost) return;
+money = 100;
+totalIncome = 0;
+rebirthCount++;
+incomeMultiplier += 0.5;
+maxSlots++;
+baseSlots = Array(maxSlots).fill(undefined);
+showMessage(`¡Has renacido! Multiplicador x${incomeMultiplier.toFixed(1)} y ${maxSlots} espacios.`);
+updateUI();
+}
+rebirthButton.onclick = performRebirth;
+
+// --- LÓGICA DE GUARDADO Y CARGA ---
+function saveGame() {
+    const simplifiedSlots = baseSlots.map(maite => {
+        if (!maite) return null;
+        return {
+            name: maite.name,
+            variant: maite.variant || null,
+            effects: maite.effects || [],
+        };
+    });
+    const gameState = { 
+        money, 
+        rebirthCount, 
+        baseSlots: simplifiedSlots,
+        freeSpins,
+        spinsCooldown,
+        megaFreeSpins,
+        megaSpinsCooldown,
+        godFreeSpins,
+        godSpinsCooldown
+    };
+    saveCodeEl.value = btoa(JSON.stringify(gameState));
+    saveModal.style.display = 'flex';
+}
+
+function loadGame(saveString) {
+    try {
+        const gameState = JSON.parse(atob(saveString));
+        if (!gameState || typeof gameState.money !== 'number' || typeof gameState.rebirthCount !== 'number' || !Array.isArray(gameState.baseSlots)) {
+            throw new Error("Invalid save data.");
+        }
+        money = gameState.money;
+        rebirthCount = gameState.rebirthCount;
+        incomeMultiplier = 1.0 + (rebirthCount * 0.5);
+        maxSlots = 8 + rebirthCount;
+        baseSlots = Array(maxSlots).fill(undefined);
+        totalIncome = 0;
+        gameState.baseSlots.forEach((savedMaite, index) => {
+            if (savedMaite && index < maxSlots) {
+                const baseMaiteData = maitesData.find(m => m.name === savedMaite.name);
+                if (baseMaiteData) {
+                    const reconstructedMaite = { ...baseMaiteData, effects: [], namePrefix: '' };
+                    let currentIncome = baseMaiteData.income;
+                    let namePrefix = '';
+                    if (savedMaite.variant) {
+                        const variantData = allVariantsData.find(v => v.name === savedMaite.variant);
+                        if (variantData) {
+                            currentIncome *= variantData.multiplier;
+                            reconstructedMaite.variant = savedMaite.variant;
+                             namePrefix += `[${variantData.name}] `;
+                        }
+                    }
+                    if (savedMaite.effects) {
+                        savedMaite.effects.forEach(effectName => {
+                             if (effectsData.includes(effectName)) {
+                                currentIncome *= EFFECT_MULTIPLIER;
+                                reconstructedMaite.effects.push(effectName);
+                                namePrefix += `<span class="effect-text">{${effectName}}</span>`;
+                            }
+                        });
+                    }
+                    reconstructedMaite.income = currentIncome;
+                    reconstructedMaite.namePrefix = namePrefix;
+                    baseSlots[index] = reconstructedMaite;
+                    totalIncome += currentIncome;
+                }
+            }
+        });
+        
+        // Cargar estado de las ruletas
+        freeSpins = gameState.freeSpins ?? 3;
+        spinsCooldown = gameState.spinsCooldown ?? 0;
+        megaFreeSpins = gameState.megaFreeSpins ?? 3;
+        megaSpinsCooldown = gameState.megaSpinsCooldown ?? 0;
+        godFreeSpins = gameState.godFreeSpins ?? 1;
+        godSpinsCooldown = gameState.godSpinsCooldown ?? 0;
+
+        manageSpinsCooldown();
+        manageMegaSpinsCooldown();
+        manageGodSpinsCooldown();
+
+        updateUI();
+        updateRouletteUI();
+        updateMegaRouletteUI();
+        updateGodRouletteUI();
+        loadModal.style.display = 'none';
+        showMessage("¡Partida cargada con éxito!");
+    } catch (error) {
+        console.error("Error loading game:", error);
+        showMessage("¡Código de guardado inválido o corrupto!");
+    }
+}
+saveButton.onclick = saveGame;
+loadButton.onclick = () => { loadModal.style.display = 'flex'; };
+closeSaveModal.onclick = () => { saveModal.style.display = 'none'; };
+closeLoadModal.onclick = () => { loadModal.style.display = 'none'; };
+copyButton.onclick = () => {
+    saveCodeEl.select();
+    document.execCommand('copy');
+    showMessage("¡Código copiado!");
+};
+confirmLoadButton.onclick = () => {
+    const code = loadCodeInput.value.trim();
+    if (code) { loadGame(code); } else { showMessage("Por favor, introduce un código."); }
+};
+
+// --- LÓGICA DE FUSIÓN Y RECETAS ---
+function openFusionModal() {
+    fusionInputs = [null, null, null, null];
+    currentFusionResult = null;
+    updateFusionUI();
+    fusionModal.style.display = 'flex';
+}
+
+function openRecipesModal() {
+    recipesList.innerHTML = ''; 
+    const titleHTML = `<h4 class="text-lg text-teal-400 mb-2 col-span-full">Fusión Probabilística</h4>
+                       <p class="text-sm text-gray-400 col-span-full mb-4">Fusiona 4 Maites (Legendario, Mítico o Brainrot-god) para obtener uno de los siguientes Maites Especiales al azar:</p>`;
+
+    const specialFusionChances = {
+        "Pulpa Frutodilo": "26.9%",
+        "Los Noobitos Vasquitos": "21.5%",
+        "Los Andresinis": "16.1%",
+        "Los Rojitos": "16.1%",
+        "Los Tatsitos": "10.8%",
+        "Freyzerini Palini": "8.6%"
+    };
+
+    let outcomesHTML = '';
+    for (const name in specialFusionChances) {
+        outcomesHTML += `
+            <div class="recipe-item">
+                <p class="recipe-result text-yellow-400">${name} <span class="text-cyan-400 float-right">${specialFusionChances[name]} de probabilidad</span></p>
+            </div>
+        `;
+    }
+    
+    const specialRecipeHTML = `
+        <h4 class="text-lg text-purple-400 mt-6 mb-2 col-span-full">Receta Secreta</h4>
+        <div class="recipe-item border-l-purple-500">
+            <p class="recipe-result text-purple-400">La Maite combinacion</p>
+            <div class="recipe-ingredients">
+                <span class="recipe-ingredient rarity-secreto text-white">4 Maites Secretos</span>
+            </div>
+        </div>
+    `;
+
+    recipesList.innerHTML = titleHTML + outcomesHTML + specialRecipeHTML;
+    recipesModal.style.display = 'flex';
+}
+
+
+function updateFusionResultSlot(maiteData) {
+    if (maiteData) {
+        fusionResultSlot.className = 'fusion-slot slot border-2 rounded-lg p-2 flex flex-col justify-between text-center'; // Reset classes
+        fusionResultSlot.classList.add(`rarity-${maiteData.rarity.replace(' ', '-').toLowerCase()}`);
+        if (maiteData.name === "La Maite combinacion") {
+            fusionResultSlot.classList.add('maite-combinacion');
+        }
+        fusionResultSlot.innerHTML = `<p class="text-xs font-bold maite-name">${maiteData.name}</p><p class="text-green-400 text-sm">+${formatNumber(maiteData.income)}/s</p>`;
+    } else {
+        fusionResultSlot.className = 'fusion-slot slot empty border-teal-500 flex justify-center items-center';
+        fusionResultSlot.innerHTML = `<span class="m-auto text-gray-500 text-2xl">?</span>`;
+    }
+}
+
+function checkForFusionRecipe() {
+    currentFusionResult = null;
+    if (fusionInputs.some(input => input === null)) {
+        updateFusionResultSlot(null);
+        return;
+    }
+
+    const areAllSecretos = fusionInputs.every(maite => maite.rarity === 'secreto');
+    const allowedRarities = ['legendario', 'mitico', 'brainrot-god'];
+    const areAllValidHighTier = fusionInputs.every(maite => allowedRarities.includes(maite.rarity));
+
+    if (areAllSecretos) {
+        const resultMaiteData = maitesData.find(m => m.name === "La Maite combinacion");
+        currentFusionResult = resultMaiteData ? {...resultMaiteData} : null;
+    } else if (areAllValidHighTier) {
+        // Obtenemos el resultado aleatorio y lo guardamos para que sea consistente
+        const randomResult = getRandomSpecialFusionResult();
+        currentFusionResult = randomResult;
+    } else {
+        currentFusionResult = null;
+    }
+    
+    updateFusionResultSlot(currentFusionResult);
+}
+
+function updateFusionUI() {
+    fusionInputSlotsContainer.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+        const maite = fusionInputs[i];
+        const slot = document.createElement('div');
+        slot.classList.add('fusion-slot', 'slot', 'border-2', 'rounded-lg', 'p-2', 'flex', 'flex-col', 'justify-between', 'text-center');
+        if (maite) {
+            slot.classList.add(`rarity-${maite.rarity.replace(' ', '-').toLowerCase()}`);
+            slot.innerHTML = `<p class="text-xs font-bold maite-name">${maite.name}</p><p class="text-xs text-gray-400">Click para remover</p>`;
+            slot.onclick = () => removeMaiteFromFusion(i);
+        } else {
+            slot.classList.add('empty', 'border-gray-600');
+            slot.innerHTML = `<span class="m-auto text-gray-500 text-xs">Vacío</span>`;
+        }
+        fusionInputSlotsContainer.appendChild(slot);
+    }
+
+    fusionSelectionGrid.innerHTML = '';
+    const selectedIndices = fusionInputs.map(input => input ? input.originalIndex : -1);
+
+    baseSlots.forEach((maite, index) => {
+        if (maite) {
+            const slot = document.createElement('div');
+            slot.classList.add('slot', 'border-2', 'rounded-lg', 'p-2', 'h-28', 'flex', 'flex-col', 'justify-between', 'text-center', `rarity-${maite.rarity.replace(' ', '-').toLowerCase()}`);
+            slot.innerHTML = `<p class="text-xs font-bold maite-name">${maite.name}</p>`;
+            
+            if (selectedIndices.includes(index)) {
+                slot.classList.add('selected');
+            } else {
+                slot.onclick = () => addMaiteToFusion(maite, index);
+            }
+            fusionSelectionGrid.appendChild(slot);
+        }
+    });
+    
+    checkForFusionRecipe();
+    fusionButton.disabled = !currentFusionResult;
+}
+
+function addMaiteToFusion(maite, originalIndex) {
+    const allowedFusionRarities = ['legendario', 'mitico', 'brainrot-god', 'secreto'];
+    if (!allowedFusionRarities.includes(maite.rarity)) {
+        showMessage("¡Rareza no permitida en la fusión!");
+        return;
+    }
+
+    const hasSecret = fusionInputs.some(m => m && m.rarity === 'secreto');
+    const hasNonSecret = fusionInputs.some(m => m && m.rarity !== 'secreto');
+
+    if (maite.rarity === 'secreto' && hasNonSecret) {
+        showMessage("No puedes mezclar Secretos con otras rarezas.");
+        return;
+    }
+    if (maite.rarity !== 'secreto' && hasSecret) {
+        showMessage("No puedes mezclar Secretos con otras rarezas.");
+        return;
+    }
+
+
+    const emptySlotIndex = fusionInputs.findIndex(slot => slot === null);
+    if (emptySlotIndex !== -1) {
+        fusionInputs[emptySlotIndex] = { ...maite, originalIndex };
+        updateFusionUI();
+    }
+}
+
+function removeMaiteFromFusion(fusionSlotIndex) {
+    fusionInputs[fusionSlotIndex] = null;
+    currentFusionResult = null;
+    updateFusionUI();
+}
+
+function performFusion() {
+    if (!currentFusionResult) {
+        showMessage("Combinación de fusión inválida.");
+        return;
+    }
+
+    const indicesToRemove = fusionInputs.map(maite => maite.originalIndex);
+
+    // Primero, resta el ingreso de los Maites que se van a eliminar
+    for (const index of indicesToRemove) {
+        const maiteToRemove = baseSlots[index];
+        if (maiteToRemove) {
+            totalIncome -= maiteToRemove.income;
+        }
+    }
+    
+    // Luego, vacía los slots
+    for (const index of indicesToRemove) {
+        baseSlots[index] = undefined;
+    }
+
+    const newEmptySlot = baseSlots.findIndex(slot => !slot);
+    if (newEmptySlot !== -1) {
+        // Usa el currentFusionResult que ya fue calculado en el preview. No lo recalcules.
+        baseSlots[newEmptySlot] = currentFusionResult;
+        totalIncome += currentFusionResult.income;
+    } else {
+        // Este caso ya no debería ocurrir, pero es una salvaguarda
+        console.error("Error: No se encontró un espacio vacío después de la fusión.");
+        showMessage("Error al colocar el nuevo Maite. Intenta de nuevo.");
+        return; // Detiene la ejecución si algo sale muy mal
+    }
+    
+    fusionModal.style.display = 'none';
+    showMessage(`¡Fusión exitosa! Has creado: ${currentFusionResult.name}`);
+    updateUI();
+}
+
+openFusionModalButton.onclick = openFusionModal;
+closeFusionModal.onclick = () => { fusionModal.style.display = 'none'; };
+fusionButton.onclick = performFusion;
+openRecipesModalButton.onclick = openRecipesModal;
+closeRecipesModal.onclick = () => { recipesModal.style.display = 'none'; };
+
+// --- LÓGICA DE RULETA ---
+function showRouletteMessage(text) {
+    if (rouletteMessageTimeout) clearTimeout(rouletteMessageTimeout);
+    rouletteMessage.textContent = text;
+    rouletteMessageTimeout = setTimeout(() => {
+        rouletteMessage.textContent = '';
+    }, 3000);
+}
+
+function updateRouletteUI() {
+    if (isSpinning) {
+        spinButton.textContent = "Girando...";
+        spinButton.disabled = true;
+        return;
+    }
+
+    if (spinsCooldown > 0) {
+        spinButton.disabled = true;
+        const minutes = Math.floor(spinsCooldown / 60);
+        const seconds = spinsCooldown % 60;
+        rouletteTimerDisplay.textContent = `Próximos giros en ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        spinButton.textContent = 'GIRAR';
+    } else {
+        spinButton.disabled = freeSpins <= 0;
+        rouletteTimerDisplay.textContent = '';
+        spinButton.textContent = `GIRAR (${freeSpins} Giros)`;
+    }
+}
+
+function manageSpinsCooldown() {
+    if (spinsCooldownInterval) clearInterval(spinsCooldownInterval);
+    if (spinsCooldown <= 0) {
+        updateRouletteUI();
+        return;
+    }
+
+    spinsCooldownInterval = setInterval(() => {
+        spinsCooldown--;
+        if (spinsCooldown <= 0) {
+            clearInterval(spinsCooldownInterval);
+            spinsCooldown = 0;
+            freeSpins = 3;
+        }
+        updateRouletteUI();
+    }, 1000);
+    updateRouletteUI();
+}
+
+function startSpinsCooldown() {
+    spinsCooldown = 180; // 3 minutos
+    manageSpinsCooldown();
+}
+
+function buildRoulettePrizesList() {
+    roulettePrizesList.innerHTML = '';
+    roulettePrizes.forEach(prize => {
+        const prizeElement = document.createElement('div');
+        prizeElement.className = 'bg-gray-800 p-2 rounded-md border-l-4 text-sm';
+        prizeElement.style.borderColor = prize.color;
+        prizeElement.innerHTML = `
+            <span class="font-bold">${prize.label}</span>
+            <span class="float-right text-gray-400">${(prize.chance * 100).toFixed(0)}%</span>
+        `;
+        roulettePrizesList.appendChild(prizeElement);
+    });
+}
+
+function spinWheel() {
+    if (isSpinning || freeSpins <= 0) return;
+    
+    isSpinning = true;
+    freeSpins--;
+    if (freeSpins === 0 && spinsCooldown <= 0) {
+        startSpinsCooldown();
+    }
+    updateRouletteUI();
+
+    const rand = Math.random();
+    let cumulative = 0;
+    let prize;
+    for (const p of roulettePrizes) {
+        cumulative += p.chance;
+        if (rand < cumulative) {
+            prize = p;
+            break;
+        }
+    }
+
+    setTimeout(() => {
+        awardRoulettePrize(prize);
+        isSpinning = false;
+        updateRouletteUI();
+    }, 1000);
+}
+
+function awardRoulettePrize(prize) {
+    switch(prize.type) {
+        case 'money':
+            money += prize.amount;
+            showRouletteMessage(`¡Ganaste ${formatNumber(prize.amount)}$!`);
+            break;
+        case 'maite':
+            const possibleMaites = maitesData.filter(m => m.rarity === prize.rarity);
+            if (possibleMaites.length > 0) {
+                const maiteWon = { ...possibleMaites[Math.floor(Math.random() * possibleMaites.length)] };
+                const emptySlotIndex = baseSlots.findIndex(slot => !slot);
+                if (emptySlotIndex !== -1) {
+                    baseSlots[emptySlotIndex] = maiteWon;
+                    totalIncome += maiteWon.income;
+                    showRouletteMessage(`Ganaste: ${maiteWon.name}!`);
+                } else {
+                    showRouletteMessage(`¡Ganaste un ${maiteWon.name}, pero tu base está llena!`);
+                }
+            }
+            break;
+    }
+    updateUI();
+}
+
+openRouletteModalButton.onclick = () => { rouletteModal.style.display = 'flex'; };
+closeRouletteModal.onclick = () => { 
+    rouletteModal.style.display = 'none';
+    rouletteMessage.textContent = '';
+    if(rouletteMessageTimeout) clearTimeout(rouletteMessageTimeout);
+};
+spinButton.onclick = spinWheel;
+
+// --- LÓGICA DE MEGA RULETA ---
+function showMegaRouletteMessage(text) {
+    if (megaRouletteMessageTimeout) clearTimeout(megaRouletteMessageTimeout);
+    megaRouletteMessage.textContent = text;
+    megaRouletteMessageTimeout = setTimeout(() => {
+        megaRouletteMessage.textContent = '';
+    }, 3000);
+}
+
+function updateMegaRouletteUI() {
+    if (isMegaSpinning) {
+        megaSpinButton.textContent = "Girando...";
+        megaSpinButton.disabled = true;
+        return;
+    }
+
+    if (megaSpinsCooldown > 0) {
+        megaSpinButton.disabled = true;
+        const minutes = Math.floor(megaSpinsCooldown / 60);
+        const seconds = megaSpinsCooldown % 60;
+        megaRouletteTimerDisplay.textContent = `Próximos giros en ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        megaSpinButton.textContent = 'GIRAR';
+    } else {
+        megaSpinButton.disabled = megaFreeSpins <= 0;
+        megaRouletteTimerDisplay.textContent = '';
+        megaSpinButton.textContent = `GIRAR (${megaFreeSpins} Giros)`;
+    }
+}
+
+function manageMegaSpinsCooldown() {
+    if (megaSpinsCooldownInterval) clearInterval(megaSpinsCooldownInterval);
+    if (megaSpinsCooldown <= 0) {
+        updateMegaRouletteUI();
+        return;
+    }
+
+    megaSpinsCooldownInterval = setInterval(() => {
+        megaSpinsCooldown--;
+        if (megaSpinsCooldown <= 0) {
+            clearInterval(megaSpinsCooldownInterval);
+            megaSpinsCooldown = 0;
+            megaFreeSpins = 3;
+        }
+        updateMegaRouletteUI();
+    }, 1000);
+    updateMegaRouletteUI();
+}
+
+function startMegaSpinsCooldown() {
+    megaSpinsCooldown = 180; // 3 minutos
+    manageMegaSpinsCooldown();
+}
+
+function buildMegaRoulettePrizesList() {
+    megaRoulettePrizesList.innerHTML = '';
+    megaRoulettePrizes.forEach(prize => {
+        const prizeElement = document.createElement('div');
+        prizeElement.className = 'bg-gray-800 p-2 rounded-md border-l-4 text-sm';
+        prizeElement.style.borderColor = prize.color;
+        prizeElement.innerHTML = `
+            <span class="font-bold">${prize.label}</span>
+            <span class="float-right text-gray-400">${(prize.chance * 100).toFixed(0)}%</span>
+        `;
+        megaRoulettePrizesList.appendChild(prizeElement);
+    });
+}
+
+function spinMegaWheel() {
+    if (isMegaSpinning || megaFreeSpins <= 0) return;
+    
+    isMegaSpinning = true;
+    megaFreeSpins--;
+    if (megaFreeSpins === 0 && megaSpinsCooldown <= 0) {
+        startMegaSpinsCooldown();
+    }
+    updateMegaRouletteUI();
+
+    const rand = Math.random();
+    let cumulative = 0;
+    let prize;
+    for (const p of megaRoulettePrizes) {
+        cumulative += p.chance;
+        if (rand < cumulative) {
+            prize = p;
+            break;
+        }
+    }
+
+    setTimeout(() => {
+        awardMegaRoulettePrize(prize);
+        isMegaSpinning = false;
+        updateMegaRouletteUI();
+    }, 1000);
+}
+
+function awardMegaRoulettePrize(prize) {
+    switch(prize.type) {
+        case 'money':
+            money += prize.amount;
+            showMegaRouletteMessage(`¡Ganaste ${formatNumber(prize.amount)}$!`);
+            break;
+        case 'luck':
+            startLuckBoost(true);
+            break;
+        case 'maite':
+            const possibleMaites = maitesData.filter(m => m.rarity === prize.rarity);
+            if (possibleMaites.length > 0) {
+                const maiteWon = { ...possibleMaites[Math.floor(Math.random() * possibleMaites.length)] };
+                const emptySlotIndex = baseSlots.findIndex(slot => !slot);
+                if (emptySlotIndex !== -1) {
+                    baseSlots[emptySlotIndex] = maiteWon;
+                    totalIncome += maiteWon.income;
+                    showMegaRouletteMessage(`Ganaste: ${maiteWon.name}!`);
+                } else {
+                    showMegaRouletteMessage(`¡Ganaste un ${maiteWon.name}, pero tu base está llena!`);
+                }
+            }
+            break;
+    }
+    updateUI();
+}
+
+openMegaRouletteModalButton.onclick = () => {
+    if (rebirthCount < 3) {
+        showMessage("Necesitas Rebirth 3 para desbloquear la Mega Ruleta.");
+        return;
+    }
+    megaRouletteModal.style.display = 'flex';
+};
+closeMegaRouletteModal.onclick = () => { 
+    megaRouletteModal.style.display = 'none';
+    megaRouletteMessage.textContent = '';
+    if(megaRouletteMessageTimeout) clearTimeout(megaRouletteMessageTimeout);
+};
+megaSpinButton.onclick = spinMegaWheel;
+
+// --- LÓGICA DE RULETA GOD ---
+function showGodRouletteMessage(text) {
+    if (godRouletteMessageTimeout) clearTimeout(godRouletteMessageTimeout);
+    godRouletteMessage.textContent = text;
+    godRouletteMessageTimeout = setTimeout(() => {
+        godRouletteMessage.textContent = '';
+    }, 3000);
+}
+
+function updateGodRouletteUI() {
+    if (isGodSpinning) {
+        godSpinButton.textContent = "Girando...";
+        godSpinButton.disabled = true;
+        return;
+    }
+
+    if (godSpinsCooldown > 0) {
+        godSpinButton.disabled = true;
+        const minutes = Math.floor(godSpinsCooldown / 60);
+        const seconds = godSpinsCooldown % 60;
+        godRouletteTimerDisplay.textContent = `Próximo giro en ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        godSpinButton.textContent = 'GIRAR';
+    } else {
+        godSpinButton.disabled = godFreeSpins <= 0;
+        godRouletteTimerDisplay.textContent = '';
+        godSpinButton.textContent = `GIRAR (${godFreeSpins} Giro)`;
+    }
+}
+
+function manageGodSpinsCooldown() {
+    if (godSpinsCooldownInterval) clearInterval(godSpinsCooldownInterval);
+    if (godSpinsCooldown <= 0) {
+        updateGodRouletteUI();
+        return;
+    }
+
+    godSpinsCooldownInterval = setInterval(() => {
+        godSpinsCooldown--;
+        if (godSpinsCooldown <= 0) {
+            clearInterval(godSpinsCooldownInterval);
+            godSpinsCooldown = 0;
+            godFreeSpins = 1;
+        }
+        updateGodRouletteUI();
+    }, 1000);
+    updateGodRouletteUI();
+}
+
+function startGodSpinsCooldown() {
+    godSpinsCooldown = 360; // 6 minutos
+    manageGodSpinsCooldown();
+}
+
+function buildGodRoulettePrizesList() {
+    godRoulettePrizesList.innerHTML = '';
+    godRoulettePrizes.forEach(prize => {
+        const prizeElement = document.createElement('div');
+        prizeElement.className = 'bg-gray-800 p-2 rounded-md border-l-4 text-sm';
+        prizeElement.style.borderColor = prize.color;
+        prizeElement.innerHTML = `
+            <span class="font-bold">${prize.label}</span>
+            <span class="float-right text-gray-400">${(prize.chance * 100).toFixed(0)}%</span>
+        `;
+        godRoulettePrizesList.appendChild(prizeElement);
+    });
+}
+
+function spinGodWheel() {
+    if (isGodSpinning || godFreeSpins <= 0) return;
+    
+    isGodSpinning = true;
+    godFreeSpins--;
+    if (godFreeSpins === 0 && godSpinsCooldown <= 0) {
+        startGodSpinsCooldown();
+    }
+    updateGodRouletteUI();
+
+    const rand = Math.random();
+    let cumulative = 0;
+    let prize;
+    for (const p of godRoulettePrizes) {
+        cumulative += p.chance;
+        if (rand < cumulative) {
+            prize = p;
+            break;
+        }
+    }
+
+    setTimeout(() => {
+        awardGodRoulettePrize(prize);
+        isGodSpinning = false;
+        updateGodRouletteUI();
+    }, 1000);
+}
+
+function awardGodRoulettePrize(prize) {
+    switch(prize.type) {
+        case 'money':
+            money += prize.amount;
+            showGodRouletteMessage(`¡Ganaste ${formatNumber(prize.amount)}$!`);
+            break;
+        case 'luck':
+            startSuperLuckBoost(true);
+            break;
+        case 'maite':
+            const possibleMaites = maitesData.filter(m => m.rarity === prize.rarity);
+            if (possibleMaites.length > 0) {
+                const maiteWon = { ...possibleMaites[Math.floor(Math.random() * possibleMaites.length)] };
+                const emptySlotIndex = baseSlots.findIndex(slot => !slot);
+                if (emptySlotIndex !== -1) {
+                    baseSlots[emptySlotIndex] = maiteWon;
+                    totalIncome += maiteWon.income;
+                    showGodRouletteMessage(`Ganaste: ${maiteWon.name}!`);
+                } else {
+                    showGodRouletteMessage(`¡Ganaste un ${maiteWon.name}, pero tu base está llena!`);
+                }
+            }
+            break;
+    }
+    updateUI();
+}
+
+openGodRouletteModalButton.onclick = () => {
+    if (rebirthCount < 7) {
+        showMessage("Necesitas Rebirth 7 para desbloquear la Ruleta GOD.");
+        return;
+    }
+    godRouletteModal.style.display = 'flex';
+};
+closeGodRouletteModal.onclick = () => { 
+    godRouletteModal.style.display = 'none';
+    godRouletteMessage.textContent = '';
+    if(godRouletteMessageTimeout) clearTimeout(godRouletteMessageTimeout);
+};
+godSpinButton.onclick = spinGodWheel;
+
+
+// --- EVENTOS DEL JUEGO ---
+function startAdminAbuse() {
+isAdminAbuseActive = true;
+adminAbuseBanner.style.display = 'block';
+runway.classList.add('admin-abuse-active');
+// Sonido de notificación
+const duration = Math.random() * (180000 - 30000) + 30000;
+setTimeout(endAdminAbuse, duration);
+}
+
+function endAdminAbuse() {
+isAdminAbuseActive = false;
+adminAbuseBanner.style.display = 'none';
+runway.classList.remove('admin-abuse-active');
+scheduleNextAdminAbuse();
+}
+
+function scheduleNextAdminAbuse() {
+const nextEventTime = Math.random() * (480000 - 120000) + 120000;
+setTimeout(startAdminAbuse, nextEventTime);
+}
+
+function startLuckBoost(fromRoulette = false) {
+    isLuckBoostActive = true;
+    luckBoostBanner.style.display = 'block';
+    const msg = "¡Ganaste un Boost de Suerte x2!";
+    if (fromRoulette) {
+        showMegaRouletteMessage(msg); // Changed from showRouletteMessage
+    } else {
+        showMessage("¡BOOST DE SUERTE! ¡Probabilidades x2 durante 1 minuto!");
+    }
+    setTimeout(endLuckBoost, LUCK_BOOST_DURATION);
+}
+
+function endLuckBoost() {
+    isLuckBoostActive = false;
+    luckBoostBanner.style.display = 'none';
+}
+
+function startSuperLuckBoost(fromGodRoulette = false) {
+    isSuperLuckBoostActive = true;
+    superLuckBoostBanner.style.display = 'block';
+    const msg = "¡Ganaste un Super Boost de Suerte x5!";
+    if (fromGodRoulette) {
+        showGodRouletteMessage(msg);
+    } else {
+        showMessage("¡SUPER BOOST DE SUERTE! ¡Probabilidades x5 durante 1 minuto!");
+    }
+    setTimeout(endSuperLuckBoost, SUPER_LUCK_BOOST_DURATION);
+}
+
+function endSuperLuckBoost() {
+    isSuperLuckBoostActive = false;
+    superLuckBoostBanner.style.display = 'none';
+}
+
+// --- BUCLES DEL JUEGO ---
+setInterval(() => {
+money += (totalIncome * incomeMultiplier) / 10;
+if (rebirthCount < MAX_REBIRTHS) {
+rebirthButton.disabled = money < rebirthCosts[rebirthCount];
+}
+moneyDisplay.textContent = formatNumber(money);
+}, 100);
+
+function maiteSpawnerLoop() {
+spawnMaite();
+const nextSpawnTime = isAdminAbuseActive ? (Math.random() * 1000 + 1000) : (Math.random() * 1500 + 2500);
+setTimeout(maiteSpawnerLoop, nextSpawnTime);
+}
+
+
+function initializeGame() {
+baseSlots = Array(maxSlots).fill(undefined);
+updateUI();
+buildRoulettePrizesList();
+updateRouletteUI();
+buildMegaRoulettePrizesList();
+updateMegaRouletteUI();
+buildGodRoulettePrizesList();
+updateGodRouletteUI();
+maiteSpawnerLoop();
+scheduleNextAdminAbuse();
+setInterval(startLuckBoost, LUCK_BOOST_INTERVAL);
+setInterval(startSuperLuckBoost, SUPER_LUCK_BOOST_INTERVAL);
+}
+
+initializeGame();
+</script>
+</body>
+</html>
+
